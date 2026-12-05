@@ -1,0 +1,1 @@
+{"name":"dwg-capi","private":true,"version":"1.0.0","type":"module","engines":{"node":"22.x"},"scripts":{"test":"node --test","webhook":"node scripts/setup-webhook.mjs"}}
