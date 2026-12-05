@@ -15,7 +15,20 @@ export default async function handler(req,res){
     const invite=await tg('createChatInviteLink',{chat_id:need('TELEGRAM_CHAT_ID'),name:'dwg-'+b.eventId.slice(0,16),expire_date:now()+TTL,creates_join_request:true});
     const link=invite?.invite_link;
     if(typeof link!=='string'||!/^https:\/\/t\.me\/\+[A-Za-z0-9_-]+$/.test(link))throw new Error('Invalid invite');
-    await redis('SET','dwg:invite:'+keyed(link),JSON.stringify({user,created:now(),visitor:b.visitor}), 'EX',TTL);
+    const fingerprint = keyed(link);
+const saved = await redis(
+  'SET',
+  'dwg:invite:' + fingerprint,
+  JSON.stringify({user, created: now(), visitor: b.visitor}),
+  'EX',
+  TTL
+);
+
+if (saved !== 'OK') {
+  throw new Error('Redis save failed');
+}
+
+console.info('DWG invite saved:', fingerprint.slice(0,16));
     // Browser and server copies use identical event name and ID.
     // A Meta click failure must not obstruct the user's invite.
     if(user.client_user_agent)try{await meta(buildEvent('TelegramClick',b.eventId,now(),'website',user));}catch{console.warn('TelegramClick server delivery failed');}
