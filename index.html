@@ -118,7 +118,10 @@ h2{font-size:18px;margin-bottom:15px}
       const url=new URL(data.invite);
       if(url.protocol!=='https:' || url.hostname!=='t.me' || !url.pathname.startsWith('/+')) throw new Error('invalid link');
       location.href=consent.checked ? url.href : fallback;
-    } catch { location.href=fallback; }
+    } catch (err) {
+  console.warn('DWG: tracked invite failed');
+  status.textContent = 'Please try again, or uncheck optional measurement to join directly.';
+}
     finally {busy=false;join.removeAttribute('aria-disabled');}
   });
 })();
