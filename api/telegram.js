@@ -36,8 +36,23 @@ export default async function handler(req,res){
     let record,inviteKey;
 
     if(event.link){
-      inviteKey='dwg:invite:'+keyed(event.link);
-      const value=await redis('GET',inviteKey);
+     const match = event.link.match(
+  /^https:\/\/t\.me\/(?:\+|joinchat\/)([A-Za-z0-9_-]+)$/
+);
+
+const normalizedLink = match
+  ? 'https://t.me/+' + match[1]
+  : event.link;
+
+const fingerprint = keyed(normalizedLink);
+inviteKey = 'dwg:invite:' + fingerprint;
+
+console.info('DWG invite received:', fingerprint.slice(0,16));
+console.info('DWG link format:', match ? 'valid' : 'unsupported');
+
+const value = await redis('GET', inviteKey);
+
+console.info('DWG Redis match:', value ? 'YES' : 'NO');
 
       if(value){
         record=JSON.parse(value);
