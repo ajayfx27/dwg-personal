@@ -1,252 +1,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dwg Algo</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1511242807555598');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1511242807555598&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
- 
-<!-- AUTO TELEGRAM REDIRECT -->
-<script>
-setTimeout(function(){
-window.location.href="https://t.me/+jS40Zq1jppdjOWNl";
-},8000);
-</script>
-
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-body{
-font-family:'Oxanium',sans-serif;
-min-height:100vh;
-background:url('https://i.ibb.co/7x4vqZqd/image.jpg') center/cover no-repeat;
-display:flex;
-align-items:center;
-justify-content:center;
-position:relative;
-overflow:hidden;
-}
-
-body::before{
-content:"";
-position:absolute;
-inset:0;
-background:radial-gradient(circle at top, rgba(0,0,0,0.6), rgba(0,0,0,0.95));
-z-index:0;
-}
-
-@keyframes float{
-0%{transform:translateY(0px);}
-50%{transform:translateY(-8px);}
-100%{transform:translateY(0px);}
-}
-
-.card{
-position:relative;
-z-index:2;
-backdrop-filter:blur(18px);
-background:rgba(255,255,255,0.06);
-border:1px solid rgba(255,215,0,0.3);
-border-radius:26px;
-padding:45px 30px;
-max-width:420px;
-width:95%;
-text-align:center;
-color:#fff;
-box-shadow:0 30px 80px rgba(0,0,0,0.9);
-animation:fadeUp 1s ease;
-}
-
-.logo{
-width:125px;
-height:125px;
-border-radius:50%;
-border:3px solid #FFD700;
-margin-bottom:20px;
-box-shadow:0 0 35px rgba(255,215,0,0.7);
-animation:float 3s ease-in-out infinite;
-}
-
-h1{
-font-size:25px;
-color:#FFD700;
-margin-bottom:8px;
-letter-spacing:1px;
-}
-
-h2{
-font-size:18px;
-margin-bottom:15px;
-}
-
-.sub{
-font-size:14px;
-opacity:0.9;
-margin-bottom:28px;
-}
-
-.btn{
-display:inline-block;
-padding:17px 45px;
-border-radius:18px;
-background:linear-gradient(135deg,#00c6ff,#005bbb);
-color:#fff;
-font-weight:700;
-text-decoration:none;
-font-size:15px;
-transition:0.4s ease;
-box-shadow:0 15px 40px rgba(0,176,255,0.6);
-position:relative;
-overflow:hidden;
-}
-
-.btn::before{
-content:"";
-position:absolute;
-top:0;
-left:-120%;
-width:120%;
-height:100%;
-background:linear-gradient(120deg,transparent,rgba(255,255,255,0.4),transparent);
-transition:0.6s;
-}
-
-.btn:hover::before{
-left:120%;
-}
-
-.btn:hover{
-transform:translateY(-5px);
-box-shadow:0 25px 60px rgba(0,176,255,1);
-}
-
-.badge{
-margin:25px 0;
-background:linear-gradient(135deg,#ffffff,#f3f3f3);
-color:#d60000;
-font-weight:700;
-padding:7px 16px;
-border-radius:8px;
-display:inline-block;
-font-size:13px;
-box-shadow:0 5px 20px rgba(0,0,0,0.4);
-}
-
-.points{
-list-style:none;
-margin:20px 0;
-font-size:14px;
-font-family:'Poppins',sans-serif;
-}
-
-.points li{
-margin:9px 0;
-}
-
-.ads-tag{
-margin-top:18px;
-font-size:13px;
-padding:8px 14px;
-border-radius:8px;
-background:rgba(255,255,255,0.08);
-border:1px solid rgba(255,255,255,0.2);
-font-family:'Poppins',sans-serif;
-}
-
-.ads-tag a{
-color:#00c6ff;
-font-weight:700;
-text-decoration:none;
-}
-
-.risk{
-font-size:12px;
-opacity:0.75;
-margin-top:10px;
-}
-
-@keyframes fadeUp{
-from{
-opacity:0;
-transform:translateY(40px);
-}
-to{
-opacity:1;
-transform:translateY(0);
-}
-}
-
-@media(max-width:480px){
-h1{font-size:19px;}
-h2{font-size:16px;}
-.btn{padding:15px 30px;}
-}
-
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Oxanium',sans-serif;min-height:100vh;background:#111 url('https://i.ibb.co/7x4vqZqd/image.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative;padding:20px 0}
+body::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at top,rgba(0,0,0,.6),rgba(0,0,0,.95));z-index:0}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.card{position:relative;z-index:2;backdrop-filter:blur(18px);background:rgba(255,255,255,.06);border:1px solid rgba(255,215,0,.3);border-radius:26px;padding:45px 30px;max-width:420px;width:95%;text-align:center;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.9);animation:fadeUp 1s ease}
+.logo{width:125px;height:125px;border-radius:50%;border:3px solid #FFD700;margin-bottom:20px;box-shadow:0 0 35px rgba(255,215,0,.7);animation:float 3s ease-in-out infinite}
+h1{font-size:25px;color:#FFD700;margin-bottom:8px;letter-spacing:1px}
+h2{font-size:18px;margin-bottom:15px}
+.sub{font-size:14px;opacity:.9;margin-bottom:28px}
+.btn{display:inline-block;padding:17px 45px;border-radius:18px;background:linear-gradient(135deg,#00c6ff,#005bbb);color:#fff;font-weight:700;text-decoration:none;font-size:15px;transition:.4s ease;box-shadow:0 15px 40px rgba(0,176,255,.6);position:relative;overflow:hidden}
+.btn::before{content:"";position:absolute;top:0;left:-120%;width:120%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);transition:.6s}
+.btn:hover::before{left:120%}.btn:hover{transform:translateY(-5px);box-shadow:0 25px 60px rgba(0,176,255,1)}
+.badge{margin:25px 0;background:linear-gradient(135deg,#fff,#f3f3f3);color:#d60000;font-weight:700;padding:7px 16px;border-radius:8px;display:inline-block;font-size:13px;box-shadow:0 5px 20px rgba(0,0,0,.4)}
+.points{list-style:none;margin:20px 0;font-size:14px;font-family:'Poppins',sans-serif}.points li{margin:9px 0}
+.ads-tag{margin-top:18px;font-size:13px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-family:'Poppins',sans-serif}
+.risk{font-size:12px;opacity:.85;margin-top:10px;line-height:1.5}
+.privacy{margin:18px 0 0;font:12px/1.5 Poppins,sans-serif;text-align:left;color:#eee}
+.privacy input{width:17px;height:17px;vertical-align:middle;margin-right:5px;accent-color:#00c6ff}
+.privacy summary{cursor:pointer;color:#9de7ff;margin-top:7px}.privacy p{margin-top:8px}
+#status{font-size:12px;margin-top:10px;color:#eee;min-height:1em}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){h1{font-size:19px}h2{font-size:16px}.btn{padding:15px 30px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
 <div class="card">
-
-<img src="https://i.postimg.cc/L8tTKRXL/Dwg-Algo.jpg" class="logo">
-
+<img src="https://i.postimg.cc/L8tTKRXL/Dwg-Algo.jpg" class="logo" alt="DWG Algo logo">
 <h1>Dwg Algo</h1>
 <h2>🔥 DAILY MARKET UPDATES 🔥</h2>
-
-<p class="sub">
-Forex • Crypto • Algo
-</p>
-
-<a href="https://t.me/+jS40Zq1jppdjOWNl" class="btn" onclick="fbq('track','Lead')">
-🚀 Join Free Telegram Channel
-</a>
-
-<div class="badge">
-🇮🇳 India’s Trusted Forex Channel
-</div>
-
+<p class="sub">Forex • Crypto • Algo</p>
+<a href="https://t.me/+jS40Zq1jppdjOWNl" class="btn" id="join">🚀 Join Free Telegram Channel</a>
+<p id="status" role="status"></p>
+<div class="badge">🇮🇳 Market Updates &amp; Education</div>
 <ul class="points">
-<li>✔ Proper Stop Loss & Targets</li>
+<li>✔ Risk Management &amp; Market Analysis</li>
 <li>✔ Daily Market Updates Free</li>
-<li>✔ F&O Views for Study Purpose Only</li>
+<li>✔ F&amp;O Views for Study Purpose Only</li>
 </ul>
-
-<p class="risk">
-⚠️ Market Investments are subject to Market risks
-</p>
-
-<div class="ads-tag">
-🔥 Powered by 
-<a href="g" target="_blank">Ads By Kuldeep</a>
+<p class="risk">⚠️ Trading involves risk of loss. No profits or returns are guaranteed.</p>
+<div class="privacy">
+<label><input type="checkbox" id="consent"> Allow optional Meta ad measurement, including linking my Telegram join request to this website visit.</label>
+<details><summary>How measurement works</summary><p>If you opt in, Meta Pixel and our server may process browser identifiers, ad click ID, device/browser information and IP address. Once server measurement is enabled, we may create a temporary Telegram invite to attribute a join request or membership to this visit and share the corresponding conversion with Meta. We do not send your Telegram name, phone number or Telegram account ID to Meta. Attribution records expire after seven days. You can join without accepting measurement. Unchecking stops further website measurement; it does not undo information already sent. Telegram and Meta apply their own privacy policies.</p></details>
 </div>
-
+<div class="ads-tag">🔥 Powered by Ads By Kuldeep</div>
 </div>
+<script>
+(() => {
+  const pixelId = '1511242807555598';
+  // Enable only after the Vercel backend and Telegram webhook have been tested.
+  const SERVER_TRACKING_ENABLED = false;
+  const join = document.getElementById('join');
+  const consent = document.getElementById('consent');
+  const status = document.getElementById('status');
+  const fallback = join.href;
+  let pixelStarted = false;
+  let pageSent = false;
+  let busy = false;
+  const visitor = crypto.randomUUID();
+  const cookie = name => {
+    const item = document.cookie.split('; ').find(s => s.startsWith(name + '='));
+    if (!item) return '';
+    try { return decodeURIComponent(item.slice(name.length + 1)); } catch { return ''; }
+  };
+  const identifiers = () => {
+    const click = new URLSearchParams(location.search).get('fbclid') || '';
+    return { visitor, fbp: cookie('_fbp'), fbc: cookie('_fbc') ||
+      (/^[A-Za-z0-9_-]{1,500}$/.test(click) ? 'fb.1.' + clickTime + '.' + click : '') };
+  };
+  const clickTime = Date.now();
+  function enablePixel() {
+    if (pixelStarted) { window.fbq('consent', 'grant'); return; }
+    !function(f,b,e,v,n,t,s){
+      if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+      t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);
+    }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init',pixelId); pixelStarted=true;
+  }
+  consent.addEventListener('change', () => {
+    if (consent.checked) {
+      enablePixel();
+      if (!pageSent) { window.fbq('track','PageView'); pageSent=true; }
+    } else if (pixelStarted) {
+      window.fbq('consent','revoke');
+    }
+  });
+  join.addEventListener('click', async e => {
+    if (!consent.checked) return;
+    e.preventDefault();
+    if (busy) return;
+    busy=true; join.setAttribute('aria-disabled','true');
+    status.textContent='Opening Telegram…';
+    const eventId=crypto.randomUUID();
+    try {
+      enablePixel();
+      window.fbq('trackCustom','TelegramClick',{}, {eventID:eventId});
+      if (!SERVER_TRACKING_ENABLED) {
+        // Give the browser Pixel a short opportunity to dispatch before navigating.
+        setTimeout(() => { location.href = fallback; }, 250);
+        return;
+      }
+      const response=await fetch('/api/invite',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({consent:true,eventId,...identifiers()}),
+        signal:AbortSignal.timeout(22000)
+      });
+      if (!response.ok) throw new Error('invite unavailable');
+      const data=await response.json();
+      const url=new URL(data.invite);
+      if(url.protocol!=='https:' || url.hostname!=='t.me' || !url.pathname.startsWith('/+')) throw new Error('invalid link');
+      location.href=consent.checked ? url.href : fallback;
+    } catch { location.href=fallback; }
+    finally {busy=false;join.removeAttribute('aria-disabled');}
+  });
+})();
 
+</script>
 </body>
 </html>
