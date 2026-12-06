@@ -1,3 +1,4 @@
+import {count} from '../lib/metrics.js';
 import { redis,meta,need,keyed,equals,now,TTL,conversion,chatUserData,buildEvent } from '../lib/core.js';
 
 export default async function handler(req,res){
@@ -33,6 +34,9 @@ export default async function handler(req,res){
     }
 
     const person=keyed(event.chat+':'+event.user);
+    const operation = String(update.update_id);
+    const metric = suffix => count(event.name + '_' + suffix, operation);
+    await metric('received');
     let record,inviteKey;
 
     if(event.link){
@@ -61,6 +65,7 @@ console.info('DWG Redis match:', value ? 'YES' : 'NO');
         await redis('SET',claimKey,person,'NX','EX',TTL);
 
         if(await redis('GET',claimKey)!==person){
+          await metric('already_claimed');
           console.info('DWG ignored: invite already claimed');
           return res.status(200).json({ignored:true});
         }
@@ -75,18 +80,28 @@ console.info('DWG Redis match:', value ? 'YES' : 'NO');
     }
 
     if(!record){
+      await metric('unmatched');
       console.info(event.link?'DWG ignored: invite not found in Redis':'DWG ignored: no invite or stored visitor');
       return res.status(200).json({ignored:true});
     }
 
+    // Invites created before dataset tagging belong to the original deployment.
+    const originalPixel = '1511242807555598';
+    const pixelId = need('META_PIXEL_ID');
+    if ((record.pixelId || originalPixel) !== pixelId) {
+      await metric('previous_dataset');
+      return res.status(200).json({ignored:true});
+    }
     if(event.name==='Lead'){
       await redis('SET',personKey,JSON.stringify(record),'EX',Math.max(1,TTL-(now()-record.created)));
     }
 
     const id=keyed(event.name+':'+person+':'+record.visitor);
-    const done='dwg:done:'+event.name+':'+person;
+    const namespace = pixelId === originalPixel ? '' : pixelId + ':';
+    const done='dwg:done:'+namespace+event.name+':'+person;
 
     if(await redis('GET',done)){
+      await metric('duplicate');
       console.info('DWG duplicate:',event.name);
       return res.status(200).json({duplicate:true});
     }
@@ -102,6 +117,7 @@ console.info('DWG Redis match:', value ? 'YES' : 'NO');
 
       await redis('SET',done,id,'EX',TTL);
 
+      await metric('meta_accepted');
       console.info('DWG Meta accepted:',event.name);
 
     }finally{

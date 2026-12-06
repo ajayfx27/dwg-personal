@@ -57,7 +57,13 @@ h2{font-size:18px;margin-bottom:15px}
 </div>
 <script>
 (() => {
-  const pixelId = '1511242807555598';
+  async function getPixelId() {
+    const response = await fetch('/api/config', {cache:'no-store', signal:AbortSignal.timeout(3500)});
+    if (!response.ok) throw new Error('Measurement configuration unavailable');
+    const {pixelId} = await response.json();
+    if (!/^\d+$/.test(pixelId)) throw new Error('Invalid pixel');
+    return pixelId;
+  }
   // Enable only after the Vercel backend and Telegram webhook have been tested.
   const SERVER_TRACKING_ENABLED = true;
   const join = document.getElementById('join');
@@ -80,11 +86,15 @@ h2{font-size:18px;margin-bottom:15px}
   };
   const identifiers = () => {
     const click = new URLSearchParams(location.search).get('fbclid') || '';
-    return { visitor, fbp: cookie('_fbp'), fbc: cookie('_fbc') ||
-      (/^[A-Za-z0-9_-]{1,500}$/.test(click) ? 'fb.1.' + clickTime + '.' + click : '') };
+    return { visitor, fbp: cookie('_fbp'), fbc: currentClickCookie(click) };
   };
   const clickTime = Date.now();
-  function enablePixel() {
+  function currentClickCookie(click) {
+    const saved = cookie('_fbc');
+    if (!/^[A-Za-z0-9_-]{1,500}$/.test(click) || saved.split('.').slice(3).join('.') === click) return saved;
+    return 'fb.1.' + clickTime + '.' + click;
+  }
+  function enablePixel(pixelId) {
     if (pixelStarted) { window.fbq('consent', 'grant'); return; }
     !function(f,b,e,v,n,t,s){
       if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -101,7 +111,9 @@ h2{font-size:18px;margin-bottom:15px}
     try {
       visitor=crypto.randomUUID();
       const eventId=crypto.randomUUID();
-      enablePixel();
+      const pixelId = await getPixelId();
+      if (optedOut) return;
+      enablePixel(pixelId);
       if (!pageSent) { window.fbq('track','PageView'); pageSent=true; }
       window.fbq('trackCustom','TelegramClick',{}, {eventID:eventId});
       if (!SERVER_TRACKING_ENABLED) {
@@ -110,7 +122,7 @@ h2{font-size:18px;margin-bottom:15px}
       }
       const response=await fetch('/api/invite',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({consent:true,eventId,...identifiers()}),
+        body:JSON.stringify({consent:true,pixelId,eventId,...identifiers()}),
         signal:AbortSignal.timeout(22000)
       });
       if (!response.ok) throw new Error('invite unavailable');
@@ -120,7 +132,7 @@ h2{font-size:18px;margin-bottom:15px}
       if (!optedOut) location.href=url.href;
     } catch (err) {
   console.warn('DWG: tracked invite failed');
-  if (!optedOut) location.href=fallback;
+  if (!optedOut) status.textContent='Could not create an invite. Retry or choose Join without tracking.';
 }
     finally {busy=false;trackedJoin.disabled=false;}
   });

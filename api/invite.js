@@ -1,3 +1,4 @@
+import {count} from '../lib/metrics.js';
 import { redis,tg,meta,need,keyed,uuid,now,TTL,userData,getIP,buildEvent } from '../lib/core.js';
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
@@ -6,6 +7,8 @@ export default async function handler(req,res){
     if(req.headers.origin!==new URL(need('SITE_URL')).origin)return res.status(403).json({error:'Origin not allowed'});
     const b=typeof req.body==='string'?JSON.parse(req.body):req.body;
     if(b?.consent!==true||!uuid(b.visitor)||!uuid(b.eventId))return res.status(400).json({error:'Invalid request'});
+    const pixelId=need('META_PIXEL_ID');
+    if (b.pixelId && b.pixelId !== pixelId) return res.status(409).json({error:'Reload the page'});
     const user=userData(b,req);
     const rateKey='dwg:rate:'+keyed(getIP(req)||'unknown')+':'+Math.floor(now()/60);
     // Atomic rate limiter expires with the minute bucket. Also bound overall bot usage.
@@ -19,7 +22,7 @@ export default async function handler(req,res){
 const saved = await redis(
   'SET',
   'dwg:invite:' + fingerprint,
-  JSON.stringify({user, created: now(), visitor: b.visitor}),
+  JSON.stringify({user, pixelId, created: now(), visitor: b.visitor}),
   'EX',
   TTL
 );
@@ -28,6 +31,7 @@ if (saved !== 'OK') {
   throw new Error('Redis save failed');
 }
 
+await count('invite_saved', fingerprint);
 console.info('DWG invite saved:', fingerprint.slice(0,16));
     // Browser and server copies use identical event name and ID.
     // A Meta click failure must not obstruct the user's invite.
