@@ -37,7 +37,7 @@ h2{font-size:18px;margin-bottom:15px}
 <h1>Dwg Algo</h1>
 <h2>🔥 DAILY MARKET UPDATES 🔥</h2>
 <p class="sub">Forex • Crypto • Algo</p>
-<p class="join-note">Join our free Telegram channel. Choose whether to allow optional Meta ad measurement (browser/ad identifiers, IP address and linking your join request to this visit). Both options give the same channel access. We count button clicks in aggregate. For the campaign test we count each requesting Telegram account once using a coded identifier, including for the shared invite. The shared invite does not link your request to your browser or send it to Meta.</p>
+<p class="join-note">Join our free Telegram channel. Choose whether to allow optional Meta ad measurement (browser/ad identifiers, IP address and linking your join request to this visit). Both options give the same channel access. We count button clicks in aggregate. For campaign reporting we count each requesting Telegram account once using a coded identifier, including for the shared invite. The shared invite does not link your request to your browser or send it to Meta.</p>
 <div class="join-options">
 <button type="button" class="btn" id="join-tracked">Join &amp; allow Meta ad tracking</button>
 <a href="https://t.me/+jS40Zq1jppdjOWNl" class="btn" id="join">Join without tracking</a>
@@ -69,8 +69,10 @@ h2{font-size:18px;margin-bottom:15px}
   const join = document.getElementById('join');
   const trackedJoin = document.getElementById('join-tracked');
   const status = document.getElementById('status');
-  const isTest = new URLSearchParams(location.search).get('dwg_test') === 'dec500';
-  if (isTest) join.href = '/api/test-invite';
+  const params = new URLSearchParams(location.search);
+  const source = params.get('dwg_test') === 'dec500' ? 'dec500' : params.get('dwg_campaign');
+  const knownSource = ["dec500","52579676378348","52579677019948","52579677130948","52579680975548"].includes(source);
+  if (knownSource) join.href = '/api/test-invite?source=' + source;
   const fallback = join.href;
   let pixelStarted = false;
   let pageSent = false;
@@ -131,7 +133,7 @@ h2{font-size:18px;margin-bottom:15px}
       }
       const response=await fetch('/api/invite',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({consent:true,pixelId,eventId,test:isTest ? 'dec500' : undefined,...identifiers()}),
+        body:JSON.stringify({consent:true,pixelId,eventId,test:knownSource ? source : undefined,...identifiers()}),
         signal:AbortSignal.timeout(22000)
       });
       if (!response.ok) throw new Error('invite unavailable');
