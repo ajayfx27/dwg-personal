@@ -1,0 +1,17 @@
+import {need, tg} from '../lib/core.js';
+const site = new URL(need('SITE_URL'));
+if (site.protocol !== 'https:') throw new Error('HTTPS site required');
+const url = new URL('/api/telegram', site).href;
+const bot = await tg('getMe', {});
+const chat = await tg('getChat', {chat_id:need('TELEGRAM_CHAT_ID')});
+if (chat.type !== 'channel' || String(chat.id) !== need('TELEGRAM_CHAT_ID')) throw new Error('Configure the numeric ID of the intended channel');
+const member = await tg('getChatMember', {chat_id:chat.id,user_id:bot.id});
+if (member.status !== 'administrator' || !member.can_invite_users) throw new Error('Grant the bot administrator invite permissions');
+const before = await tg('getWebhookInfo', {});
+if (before.url && before.url !== url) throw new Error('This bot already has a webhook at another URL. Use the new bot.');
+const secret = need('TELEGRAM_WEBHOOK_SECRET');
+if (!/^[A-Za-z0-9_-]{1,256}$/.test(secret)) throw new Error('Invalid webhook secret format');
+await tg('setWebhook', {url,secret_token:secret,allowed_updates:['chat_join_request','chat_member']});
+const after = await tg('getWebhookInfo', {});
+if (after.url !== url || !['chat_join_request','chat_member'].every(x=>after.allowed_updates?.includes(x))) throw new Error('Webhook verification failed');
+console.log('Webhook registered for @'+bot.username+' on '+chat.title);
