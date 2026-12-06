@@ -1,0 +1,12 @@
+{
+  "project": "example-channel",
+  "brand": "Your Channel",
+  "headline": "Channel updates",
+  "logo": "https://example.com/logo.png",
+  "invite": "REPLACE_WITH_NEW_APPROVAL_INVITE",
+  "subtitle": "",
+  "badge": "",
+  "points": [],
+  "risk_notice": "Add the disclosure that applies to this channel.",
+  "footer": ""
+}
