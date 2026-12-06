@@ -1,3 +1,4 @@
+import {testId} from '../lib/telegram-test.js';
 import {count} from '../lib/metrics.js';
 import { redis,tg,meta,need,keyed,uuid,now,TTL,userData,getIP,buildEvent } from '../lib/core.js';
 export default async function handler(req,res){
@@ -22,7 +23,7 @@ export default async function handler(req,res){
 const saved = await redis(
   'SET',
   'dwg:invite:' + fingerprint,
-  JSON.stringify({user, pixelId, created: now(), visitor: b.visitor}),
+  JSON.stringify({test: b.test === testId ? testId : undefined, user, pixelId, created: now(), visitor: b.visitor}),
   'EX',
   TTL
 );
