@@ -37,7 +37,7 @@ h2{font-size:18px;margin-bottom:15px}
 <h1>Dwg Algo</h1>
 <h2>🔥 DAILY MARKET UPDATES 🔥</h2>
 <p class="sub">Forex • Crypto • Algo</p>
-<p class="join-note">Join our free Telegram channel. Choose whether to allow optional Meta ad measurement (browser/ad identifiers, IP address and linking your join request to this visit). Both options give the same channel access.</p>
+<p class="join-note">Join our free Telegram channel. Choose whether to allow optional Meta ad measurement (browser/ad identifiers, IP address and linking your join request to this visit). Both options give the same channel access. We count button clicks in aggregate.</p>
 <div class="join-options">
 <button type="button" class="btn" id="join-tracked">Join &amp; allow Meta ad tracking</button>
 <a href="https://t.me/+jS40Zq1jppdjOWNl" class="btn" id="join">Join without tracking</a>
@@ -75,7 +75,13 @@ h2{font-size:18px;margin-bottom:15px}
   let busy = false;
   let visitor;
   let optedOut = false;
+  function countJoinClick(choice) {
+    void fetch('/api/join-click?choice=' + choice, {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'origin', keepalive: true
+    }).catch(() => {});
+  }
   join.addEventListener('click', () => {
+    countJoinClick('untracked');
     optedOut = true;
     if (pixelStarted) window.fbq('consent','revoke');
   });
@@ -106,6 +112,7 @@ h2{font-size:18px;margin-bottom:15px}
   // An explicit opt-in click is the only way to enable tracking.
   trackedJoin.addEventListener('click', async () => {
     if (busy) return;
+    countJoinClick('tracked');
     busy=true; optedOut=false; trackedJoin.disabled=true;
     status.textContent='Opening Telegram…';
     try {

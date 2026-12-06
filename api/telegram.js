@@ -37,6 +37,16 @@ export default async function handler(req,res){
     const operation = String(update.update_id);
     const metric = suffix => count(event.name + '_' + suffix, operation);
     await metric('received');
+    if (update.chat_join_request) {
+      const creatorId = update.chat_join_request.invite_link?.creator?.id;
+      const botId = process.env.TELEGRAM_BOT_TOKEN?.split(':')[0];
+      let creator = 'unknown';
+      if (Number.isSafeInteger(creatorId) && /^\d+$/.test(botId || '')) {
+        creator = String(creatorId) === botId ? 'our_bot' : 'other_admin';
+      }
+      await metric('invite_creator_' + creator);
+      console.info('DWG join invite creator:', creator);
+    }
     let record,inviteKey;
 
     if(event.link){
