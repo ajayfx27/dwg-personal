@@ -1,4 +1,4 @@
-import {recordTestRequest, sharedName, testId} from '../lib/telegram-test.js';
+import {recordTestRequest, sharedName, testId, campaignIds, validSource} from '../lib/telegram-test.js';
 import {count} from '../lib/metrics.js';
 import { redis,meta,need,keyed,equals,now,TTL,conversion,chatUserData,buildEvent } from '../lib/core.js';
 
@@ -46,8 +46,9 @@ export default async function handler(req,res){
         creator = String(creatorId) === botId ? 'our_bot' : 'other_admin';
       }
       const invite = update.chat_join_request.invite_link;
-      if (creator === 'our_bot' && invite?.name === sharedName) {
-        await recordTestRequest(event.chat, event.user, 'shared');
+      const sharedSource = [testId, ...campaignIds].find(id => sharedName(id) === invite?.name);
+      if (creator === 'our_bot' && sharedSource) {
+        await recordTestRequest(event.chat, event.user, 'shared', sharedSource);
         return res.status(200).json({ok:true});
       }
       await metric('invite_creator_' + creator);
@@ -76,8 +77,8 @@ console.info('DWG Redis match:', value ? 'YES' : 'NO');
 
       if(value){
         record=JSON.parse(value);
-        if (record.test === testId && event.name === 'Lead') {
-          await recordTestRequest(event.chat, event.user, 'tracked');
+        if (validSource(record.test) && event.name === 'Lead') {
+          await recordTestRequest(event.chat, event.user, 'tracked', record.test);
         }
         const claimKey=inviteKey+':owner';
 

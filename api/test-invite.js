@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { redis, tg, need } from '../lib/core.js';
-import { sharedName } from '../lib/telegram-test.js';
+import { sharedName, testId, validSource } from '../lib/telegram-test.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (req.method !== 'GET') return res.status(405).end();
-  const key = 'dwg:dec500:shared-invite';
+  const source = req.query.source ?? testId;
+  if (!validSource(source)) return res.status(400).end();
+  const key = 'dwg:' + source + ':shared-invite';
   const lock = key + ':lock';
   const nonce = randomUUID();
   try {
@@ -15,7 +17,7 @@ export default async function handler(req, res) {
       try {
         link = await redis('GET', key);
         if (!link) {
-          const invite = await tg('createChatInviteLink', {chat_id: need('TELEGRAM_CHAT_ID'), name: sharedName, creates_join_request: true});
+          const invite = await tg('createChatInviteLink', {chat_id: need('TELEGRAM_CHAT_ID'), name: sharedName(source), creates_join_request: true});
           link = invite.invite_link;
           if (!/^https:\/\/t\.me\/\+[A-Za-z0-9_-]+$/.test(link)) throw new Error('Invalid invite');
           await redis('SET', key, link);

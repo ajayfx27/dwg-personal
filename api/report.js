@@ -1,4 +1,4 @@
-import {reportKey} from '../lib/telegram-test.js';
+import {reportKey, testId, campaignIds} from '../lib/telegram-test.js';
 import {equals, redis} from '../lib/core.js';
 
 export default async function handler(req, res) {
@@ -12,8 +12,12 @@ export default async function handler(req, res) {
     const pairs = await redis('HGETALL', 'dwg:daily:{' + day + '}');
     const counts = {};
     for (let i = 0; i < pairs.length; i += 2) counts[pairs[i]] = Number(pairs[i+1]);
-    const [shared, tracked] = (await redis('HMGET', reportKey, 'shared', 'tracked')).map(Number);
-    return res.json({day,timezone:'Asia/Kolkata',counts,test500Lifetime:{shared,tracked,total:shared+tracked}});
+    const entries = await Promise.all([testId, ...campaignIds].map(async id => {
+      const [shared, tracked] = (await redis('HMGET', reportKey(id), 'shared', 'tracked')).map(Number);
+      return [id, {shared, tracked, total: shared + tracked}];
+    }));
+    const campaignsLifetime = Object.fromEntries(entries);
+    return res.json({day,timezone:'Asia/Kolkata',counts,test500Lifetime:campaignsLifetime[testId],campaignsLifetime});
   } catch {
     return res.status(503).json({error:'Counters unavailable'});
   }
